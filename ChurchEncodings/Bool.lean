@@ -44,10 +44,7 @@ end CBool
 
 end Church
 
-/-
-  Some sanity checks
--/
-
+-- Sanity checks
 open Church.CBool
 
 -- Or
