@@ -7,45 +7,41 @@ def CBool : Type (u + 1) :=
 
 namespace CBool
 
-def true : CBool :=
+-- Functionality
+def true : CBool.{u} :=
   fun a _ => a
 
-def false : CBool :=
+def false : CBool.{u} :=
   fun _ b => b
 
-def and (p q : CBool) : CBool :=
+def and (p q : CBool.{u}) : CBool.{u} :=
   fun a b => p (q a b) b
 
-def or (p q : CBool) : CBool :=
+def or (p q : CBool.{u}) : CBool.{u} :=
   fun a b => p a (q a b)
 
-def not (p : CBool) : CBool :=
+def not (p : CBool.{u}) : CBool.{u} :=
   fun a b => p b a
 
-def xor (p q : CBool) : CBool :=
+def xor (p q : CBool.{u}) : CBool.{u} :=
   fun a b => p (q b a) (q a b)
 
-def nand (p q : CBool) : CBool :=
+def nand (p q : CBool.{u}) : CBool.{u} :=
   fun a b => p (q b a) a
 
-def implies (p q : CBool) : CBool :=
+def implies (p q : CBool.{u}) : CBool.{u} :=
   fun a b => p (q a b) a
 
--- def ite {α : Type u} (p : CBool.{u}) (a b : α) : α :=
---   p a b
+def ifthen {α : Type u} (p : CBool.{u}) (a b : α) : α :=
+  p a b
 
-def church (b : Bool) : CBool :=
+def church (b : Bool) : CBool.{u} :=
   if b then CBool.true else CBool.false
 
-def unchurch (b : CBool) : Bool :=
+def unchurch (b : CBool.{0}) : Bool :=
   b Bool.true Bool.false
 
-end CBool
-
-end Church
-
 -- Sanity checks
-open Church.CBool
 
 -- Or
 example :
@@ -92,3 +88,140 @@ example :
   (unchurch (implies false true)  == Bool.true)  &&
   (unchurch (implies false false) == Bool.true) = Bool.true
 := rfl
+
+-- Eliminator beta rules
+@[simp]
+theorem ifthen_true {α : Type u} (a b : α) :
+    ifthen true a b = a := rfl
+
+@[simp]
+theorem ifthen_false {α : Type u} (a b : α) :
+  ifthen false a b = b
+:= rfl
+
+@[simp]
+theorem unchurch_true :
+  unchurch true = Bool.true
+:= rfl
+
+@[simp]
+theorem unchurch_false :
+  unchurch false = Bool.false
+:= rfl
+
+@[simp]
+theorem church_true :
+  (church Bool.true : CBool.{u}) = (true : CBool.{u})
+:= rfl
+
+@[simp]
+theorem church_false :
+  (church Bool.false : CBool.{u}) = (false : CBool.{u})
+:= rfl
+
+-- Round-trip and Homomorphisms
+@[simp]
+theorem unchurch_church (b : Bool) :
+  unchurch (church b) = b
+:= by
+  cases b <;> rfl
+
+@[simp]
+theorem unchurch_not (b : Bool) :
+  unchurch (not (church b)) = !b
+:= by
+  cases b <;> rfl
+
+@[simp]
+theorem unchurch_and (a b : Bool) :
+  let a' : CBool.{0} := church a
+  let b' : CBool.{0} := church b
+  unchurch (and a' b') = (a && b)
+:= by
+  cases a <;> cases b <;> rfl
+
+@[simp]
+theorem unchurch_or (a b : Bool) :
+  let a' : CBool.{0} := church a
+  let b' : CBool.{0} := church b
+  unchurch (or a' b') = (a || b)
+:= by
+  cases a <;> cases b <;> rfl
+
+@[simp]
+theorem unchurch_xor (a b : Bool) :
+  let a' : CBool.{0} := church a
+  let b' : CBool.{0} := church b
+  unchurch (xor a' b') = (a ^^ b)
+:= by
+  cases a <;> cases b <;> rfl
+
+@[simp]
+theorem unchurch_nand (a b : Bool) :
+  let a' : CBool.{0} := church a
+  let b' : CBool.{0} := church b
+  unchurch (nand a' b') = !(a && b)
+:= by
+  cases a <;> cases b <;> rfl
+
+@[simp]
+theorem unchurch_implies (a b : Bool) :
+  let a' : CBool.{0} := church a
+  let b' : CBool.{0} := church b
+  unchurch (implies a' b') = (!a || b)
+:= by
+  cases a <;> cases b <;> rfl
+
+-- Definitional identities
+theorem not_not (p : CBool.{u}) :
+  (not (not p) : CBool.{u}) = (p : CBool.{u})
+:= rfl
+
+theorem and_true_left (p : CBool.{u}) :
+  (and true p : CBool.{u}) = (p : CBool.{u})
+:= rfl
+
+theorem and_false_left (p : CBool.{u}) :
+  (and false p : CBool.{u}) = (false : CBool.{u})
+:= rfl
+
+theorem or_true_left (p : CBool.{u}) :
+  (or true p : CBool.{u}) = (true : CBool.{u})
+:= rfl
+
+theorem or_false_left (p : CBool.{u}) :
+  (or false p : CBool.{u}) = (p : CBool.{u})
+:= rfl
+
+-- Boolean algebra & De Morgan's laws
+theorem nand_eq_not_and (a b : Bool) :
+  let a' : CBool.{u} := church a
+  let b' : CBool.{u} := church b
+  (nand a' b' : CBool.{u}) = (not (and a' b') : CBool.{u})
+:= by
+  cases a <;> cases b <;> rfl
+
+theorem implies_eq_or_not (a b : Bool) :
+  let a' : CBool.{u} := church a
+  let b' : CBool.{u} := church b
+  (implies a' b' : CBool.{u}) = (or (not a') b' : CBool.{u})
+:= by
+  cases a <;> cases b <;> rfl
+
+theorem de_morgan_and (a b : Bool) :
+  let a' : CBool.{u} := church a
+  let b' : CBool.{u} := church b
+  (not (and a' b') : CBool.{u}) = (or (not a') (not b') : CBool.{u})
+:= by
+  cases a <;> cases b <;> rfl
+
+theorem de_morgan_or (a b : Bool) :
+  let a' : CBool.{u} := church a
+  let b' : CBool.{u} := church b
+  (not (or a' b') : CBool.{u}) = (and (not a') (not b') : CBool.{u})
+:= by
+  cases a <;> cases b <;> rfl
+
+end CBool
+
+end Church
