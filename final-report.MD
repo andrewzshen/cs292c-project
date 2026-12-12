@@ -1,9 +1,7 @@
-================================================================================
-PROJECT REFLECTION: FORMAL VERIFICATION OF CHURCH ENCODINGS IN LEAN 4
-================================================================================
+# Final Project Reflections: Formal Verification of Church Encodings in Lean 4
 
-1. WHAT WAS ACCOMPLISHED
---------------------------------------------------------------------------------
+## What was accomplished:
+
 This project successfully formalized and machine-verified a core library of
 universe-polymorphic Church-encoded algebraic data types in Lean 4 with zero
 unproven obligations (`sorry`-free):
@@ -43,9 +41,8 @@ unproven obligations (`sorry`-free):
   encoding/decoding homomorphisms (`church_append`, `church_map`,
   `church_filter`, `church_tail`), monoid laws, and definitional functor laws.
 
+## What was not accomplished:
 
-2. WHAT WAS NOT ACCOMPLISHED
---------------------------------------------------------------------------------
 While the core algebraic data structures and their primary operations were
 fully verified, several planned extensions remained out of scope due to time
 constraints:
@@ -69,9 +66,8 @@ constraints:
   Kleene's pair-based `pred` and truncated subtraction (`sub`) on `CNat` were
   not formalized.
 
+## Difficulties encountered:
 
-3. DIFFICULTIES ENCOUNTERED
---------------------------------------------------------------------------------
 Several subtle interactions between Church encodings and Lean 4's elaborator
 and kernel created significant friction during proof engineering:
 
@@ -106,9 +102,9 @@ and kernel created significant friction during proof engineering:
   to the inner head.
 
 
-4. LESSONS LEARNED: STARTING AFRESH & FUTURE EXTENSIONS
---------------------------------------------------------------------------------
-If starting this project afresh:
+## Lessons learned:
+
+### If I were to start this project afresh:
 
 - Standardize Tactic Patterns Early:
   Establish a uniform proof template from day one—explicit `@op.{u}` signatures
@@ -127,7 +123,7 @@ If starting this project afresh:
   homomorphism immediately doubles as a clean rewrite rule (`rw [← church_*]`)
   for downstream algebraic proofs.
 
-If extending the project with more time:
+### If I had more time:
 
 - Complete `CList` and `CSum`:
   Add `CList.length` and `CList.reverse` (using a difference-list / CPS
@@ -143,4 +139,3 @@ If extending the project with more time:
   to prove that every inhabitant of a Church type is extensionally equal to
   `church (unchurch x)`, upgrading canonical-input theorems to full universal
   eta-laws.
-================================================================================
