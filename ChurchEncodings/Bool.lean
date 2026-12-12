@@ -42,7 +42,6 @@ def unchurch (b : CBool.{0}) : Bool :=
   b Bool.true Bool.false
 
 -- Sanity checks
-
 -- Or
 example :
   (unchurch (or true true)   == Bool.true) &&
@@ -177,19 +176,19 @@ theorem not_not (p : CBool.{u}) :
   (not (not p) : CBool.{u}) = (p : CBool.{u})
 := rfl
 
-theorem and_true_left (p : CBool.{u}) :
+theorem and_true (p : CBool.{u}) :
   (and true p : CBool.{u}) = (p : CBool.{u})
 := rfl
 
-theorem and_false_left (p : CBool.{u}) :
+theorem and_false (p : CBool.{u}) :
   (and false p : CBool.{u}) = (false : CBool.{u})
 := rfl
 
-theorem or_true_left (p : CBool.{u}) :
+theorem or_true (p : CBool.{u}) :
   (or true p : CBool.{u}) = (true : CBool.{u})
 := rfl
 
-theorem or_false_left (p : CBool.{u}) :
+theorem or_false (p : CBool.{u}) :
   (or false p : CBool.{u}) = (p : CBool.{u})
 := rfl
 
