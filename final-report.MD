@@ -11,11 +11,11 @@ universe-polymorphic Church-encoded algebraic data types in Lean 4.
 
 - Natural Numbers (`CNat`): Implemented constructors `zero`, `succ`, `one`, `isZero`, and both direct continuation-passing arithmetic (`add`, `mul`, `exp`) and higher-order iterative definitions (`add'`, `mul'`, `exp'`). Proved full arithmetic homomorphisms (`church_add`, `church_mul`, `church_exp`), equivalence between direct and iterative implementations (`add_eq_add'`, `mul_eq_mul'`, `exp_eq_exp'`), and algebraic properties (commutativity and associativity).
 
-- Option Types (`COption`): Implemented `none`, `some`, predicates (`isNone`, `isSome`), `getD`, `map`, and universe-shifted `bind`, verifying eliminator beta rules, native `Option` homomorphisms, and functor/monad laws on canonical values.
+- Option Types (`COption`): Implemented `none`, `some`, `isNone`, `isSome`, `getD`, `map`, and universe-shifted `bind`, verifying eliminator beta rules, native `Option` homomorphisms, and functor/monad laws on canonical values.
 
-- Product Types (`CPair`): Implemented `pair`, projections (`fst`, `snd`), `swap`, bifunctor `map`, and `curry`/`uncurry`, proving definitional beta/eta identities, swap involutivity, and the curry/uncurry adjunction.
+- Product Types (`CPair`): Implemented `pair`, `fst`, `snd`, `swap`, `map`, `curry`/`uncurry`, proving definitional beta/eta identities, swap involutivity, as well as currying/uncurrying.
 
-- List Types (`CList`): Implemented `nil`, `cons`, `singleton`, `foldr`, `append`, `map`, `filter`, `isEmpty`, `head`, and paramorphic `tail`. Proved round-trip adequacy, encoding/decoding homomorphisms (`church_append`, `church_map`, `church_filter`, `church_tail`), monoid laws, and definitional functor laws.
+- List Types (`CList`): Implemented `nil`, `cons`, `singleton`, `foldr`, `append`, `map`, `filter`, `isEmpty`, `head`, and `tail`. I then proved round-trip adequacy, encoding/decoding homomorphisms such as `church_append`, `church_map`, `church_filter`, and `church_tail`, as well as monoid and functor laws.
 
 ## What was not accomplished:
 

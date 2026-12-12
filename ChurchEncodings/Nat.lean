@@ -1,4 +1,5 @@
 import ChurchEncodings.Bool
+import ChurchEncodings.Pair
 
 namespace Church
 
@@ -13,11 +14,14 @@ namespace CNat
 def zero : CNat.{u} :=
   fun _ x => x
 
-def succ (n : CNat.{u} ) : CNat.{u}  :=
+def succ (n : CNat.{u}) : CNat.{u} :=
   fun f x => f (n f x)
 
 def one : CNat.{u} :=
   succ zero
+
+def pred (n : CNat.{u}) : CNat.{u} :=
+  fun f x => n (fun r i => i (r f)) (fun _ => x) id
 
 def isZero (n : CNat.{u}) : CBool.{u} :=
   n (fun _ => CBool.false) CBool.true
@@ -32,6 +36,10 @@ def mul (m n : CNat.{u}) : CNat.{u} :=
 def exp (b n : CNat.{u}) : CNat.{u} :=
   fun f x => n b f x
 
+-- There is a lambda calculus definition of division that is incredibly fucking long
+def div (m : CNat.{u}) (n : CNat.{u}) : CNat.{u} :=
+  sorry
+
 -- Iterative implementations
 def add' (m : CNat.{u}) (n : CNat.{u + 1}) : CNat.{u} :=
   n succ m
@@ -41,6 +49,10 @@ def mul' (m : CNat.{u}) (n : CNat.{u + 1}) : CNat.{u} :=
 
 def exp' (m : CNat.{u}) (n : CNat.{u + 1}) : CNat.{u} :=
   n (mul m) (succ zero)
+
+-- There is a simpler lambda definiton of pred/sub using pairs TODO?
+def sub' (m : CNat.{u}) (n : CNat.{u + 1}) : CNat.{u} :=
+  n pred m
 
 def church (n : Nat) : CNat.{u} :=
   match n with
@@ -54,6 +66,10 @@ def unchurch (n : CNat.{0}) : Nat :=
 example : unchurch zero = 0 := rfl
 example : unchurch one = 1 := rfl
 example : unchurch (succ (succ zero)) = 2 := rfl
+
+example : unchurch (pred zero) = 0 := rfl
+example : unchurch (pred (church 1)) = 0 := rfl
+example : unchurch (pred (church 5)) = 4 := rfl
 
 example : unchurch (church 5) = 5 := rfl
 
@@ -151,6 +167,7 @@ theorem unchurch_exp (b n : Nat) :
 := by
   rw [← church_exp, unchurch_church]
 
+-- Definitions are equivalent
 @[simp]
 theorem add_eq_add' (m n : Nat) :
   (add (church m) (church n) : CNat.{u}) = @add' (church m) (church n)
